@@ -1,8 +1,8 @@
-# JINAQ
+# shpargalkakz
 
 Интерактивная презентация платформы для студентов вузов Казахстана: конспекты, стажировки и менторы.
 
-Сайт: https://airsmooth.github.io/jinaq/
+Сайт: https://shpargalkakz.airsmooth.workers.dev/
 
 ## Возможности
 
@@ -21,8 +21,12 @@
 
 ## Публикация
 
-Статические HTML, CSS и JavaScript. GitHub Pages публикует корень ветки `main`. Файл `.nojekyll` отключает обработку Jekyll. Все ссылки на ресурсы относительные и поддерживают путь `/jinaq/`.
+Основной сайт размещён в Cloudflare Workers Static Assets на бесплатном поддомене `workers.dev`. HTML, CSS, JavaScript, шрифты, превью и все четыре PDF обслуживаются Cloudflare. Покупка домена, R2 и платный тариф не требуются. Сайт остаётся презентационной версией без обработки платежей.
 
-Чтобы обновить сайт, измените файлы и отправьте коммит в `main`. Для локального просмотра можно использовать любой статический HTTP-сервер.
+Сборка: `python scripts/build_cloudflare.py` (зависимости `pypdf`, `Pillow`). Результат — `.cloudflare-build/public`, манифест — `.cloudflare-build/manifest.json`. Крупные сканированные PDF оптимизируются до размера менее 25 МиБ: изображения до 2400 px, JPEG quality 85. Число страниц проверяется; оригиналы в `materials/` не изменяются. Веб-версия показывает действительные размеры файлов.
+
+Публикация выполняется через Cloudflare API: создать `assets-upload-session` с полным манифестом, сохранить ответ `result` вместе с `accountId` в `.cloudflare-build/upload-session.json`, затем запустить `node scripts/upload_cloudflare_assets.mjs`. Полученный токен из `completion.json` добавить как `assets.jwt` к метаданным `cloudflare/deployment.json` (без полей `worker_name` и `url`), загрузить модуль `cloudflare/worker.mjs` и включить `workers.dev`. После публикации удалить временный `completion.json`. Токены не хранятся в Git. Дата совместимости закреплена на поддерживаемой API версии `2025-10-01`.
+
+GitHub хранит исходники и резервную публикацию: https://airsmooth.github.io/jinaq/. Push в `main` обновляет только GitHub Pages; Cloudflare обновляется отдельной публикацией. Для локального просмотра можно использовать любой статический HTTP-сервер. Локальная библиотека привязана к домену браузера и не переносится между адресами автоматически.
 
 Шрифт Manrope: SIL Open Font License, см. `assets/OFL.txt`.

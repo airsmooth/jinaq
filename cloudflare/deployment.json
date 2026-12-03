@@ -1,0 +1,29 @@
+{
+  "worker_name": "shpargalkakz",
+  "url": "https://shpargalkakz.airsmooth.workers.dev",
+  "main_module": "worker.mjs",
+  "compatibility_date": "2025-10-01",
+  "bindings": [
+    {
+      "type": "assets",
+      "name": "ASSETS"
+    }
+  ],
+  "assets": {
+    "config": {
+      "html_handling": "auto-trailing-slash",
+      "not_found_handling": "none"
+    }
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.01
+    }
+  }
+}

@@ -37,3 +37,8 @@
 .payment-demo h3{font-size:17px;margin:0 0 10px}
 .payment-demo p{font-size:12px;line-height:1.8;color:var(--muted);margin-bottom:18px}
 @media(max-width:720px){.payment-details{padding:18px}.payment-number{flex-direction:column;align-items:stretch}.payment-number input{font-size:22px}.detail-actions>.button{white-space:normal}.pdf-preview{margin-top:20px}}
+
+/* Longer project name on desktop and narrow screens. */
+.header{gap:28px}.brand{font-size:29px;white-space:nowrap}.footer .brand{font-size:25px}
+@media(max-width:720px){.brand{font-size:23px;gap:6px}.brand svg{width:19px}.header{gap:0}.header-actions{gap:0}}
+@media(min-width:721px) and (max-width:1024px){.header{gap:18px}.brand{font-size:24px}}
