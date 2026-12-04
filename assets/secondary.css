@@ -1,0 +1,253 @@
+/* Shared visual language for the secondary pages and checkout. */
+:is(#view-mentors, #view-authors, #view-library, #dialog) {
+  --secondary-ink: #192d29;
+  --secondary-blue: #304ed0;
+  --secondary-line: #d4d5cb;
+  --secondary-muted: #525e59;
+  color: var(--secondary-ink);
+}
+:is(#view-mentors, #view-authors, #view-library) {
+  padding-block: clamp(36px, 6vw, 82px);
+}
+:is(#view-mentors, #view-authors, #view-library) .page-intro h1 {
+  margin-block: 0 18px;
+  font-size: clamp(2.4rem, 5.5vw, 4.7rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -.065em;
+  text-wrap: balance;
+}
+:is(#view-mentors, #view-authors, #view-library) .page-intro > p {
+  color: var(--secondary-muted);
+  max-width: 46ch;
+  line-height: 1.65;
+  font-size: clamp(.94rem, 1.6vw, 1.12rem);
+}
+:is(#view-mentors, #view-authors, #view-library, #dialog) :focus-visible {
+  outline: 3px solid #304ed0;
+  outline-offset: 3px;
+}
+:is(#view-mentors, #view-authors, #view-library, #dialog) .button:not(.outline) {
+  background: var(--secondary-blue);
+  color: white;
+  border: 1px solid var(--secondary-blue);
+  border-radius: 7px;
+  font-weight: 700;
+}
+:is(#view-mentors, #view-authors, #view-library, #dialog) .button:not(.outline):hover {
+  background: #243da5;
+  border-color: #243da5;
+}
+#view-mentors .page-intro { margin-bottom: 28px; }
+#view-mentors .info-strip {
+  margin-bottom: 22px;
+  border: 1px solid #d5d9eb;
+  border-radius: 0;
+  background: #ecedf5;
+  color: #343f5b;
+}
+#view-mentors .info-strip svg { flex-shrink: 0; }
+#view-mentors .mentor-grid {
+  gap: clamp(14px, 2vw, 24px);
+  align-items: stretch;
+}
+#view-mentors .mentor-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: clamp(20px, 2.3vw, 32px);
+  background: #fffefb;
+  border: 1px solid var(--secondary-line);
+  border-top: 3px solid var(--secondary-ink);
+  border-radius: 5px;
+}
+#view-mentors .mentor-avatar {
+  height: 57px;
+  width: 57px;
+  margin-bottom: 22px;
+  background: #e2e7fb;
+  color: #243b95;
+  font-size: 24px;
+  letter-spacing: -.06em;
+}
+#view-mentors .mentor-card:nth-child(2) .mentor-avatar {
+  background: #eee0d5;
+  color: #643e27;
+}
+#view-mentors .mentor-card:nth-child(3) .mentor-avatar {
+  background: #e1e9df;
+  color: #30503b;
+}
+#view-mentors .mentor-card h2 {
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+  letter-spacing: -.045em;
+  line-height: 1.15;
+}
+#view-mentors .mentor-card p,
+#view-mentors .mentor-card ul {
+  min-height: 0;
+  font-size: .86rem;
+  line-height: 1.6;
+}
+#view-mentors .mentor-card p { color: var(--secondary-muted); }
+#view-mentors .mentor-card ul { margin-block: 7px 25px; }
+#view-mentors .mentor-card li + li { margin-top: 6px; }
+#view-mentors .mentor-card li::marker { color: var(--secondary-blue); }
+#view-mentors .mentor-price {
+  width: 100%;
+  margin-top: auto;
+  border-color: var(--secondary-line);
+}
+#view-mentors .mentor-card .button { margin-top: 14px; }
+#view-mentors .simple-callout {
+  margin-top: clamp(24px, 4vw, 46px);
+  padding: 18px 0 0;
+  border-top: 1px solid var(--secondary-line);
+}
+#view-mentors .simple-callout h2 { margin-top: 5px; }
+
+/* Keep the author's calculator and form in the same reading order on mobile. */
+#view-authors .author-layout { gap: clamp(24px, 5vw, 78px); align-items: start; }
+#view-authors .revenue-block {
+  margin-block: 34px 26px;
+  padding-block: 24px;
+  border-block: 1px solid var(--secondary-line);
+}
+#view-authors .revenue-block > strong {
+  color: var(--secondary-blue);
+  font-size: clamp(4.3rem, 8vw, 6.3rem);
+  font-weight: 800;
+  letter-spacing: -.09em;
+}
+#view-authors .revenue-block > strong span { margin-left: 2px; }
+#view-authors .price-calc strong { color: var(--secondary-blue); }
+#view-authors .form-panel {
+  padding: clamp(20px, 3vw, 42px);
+  border: 1px solid var(--secondary-line);
+  border-top: 3px solid var(--secondary-ink);
+  border-radius: 6px;
+  background: #fffefb;
+}
+#view-authors .form-panel h2 {
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-weight: 750;
+  letter-spacing: -.055em;
+}
+#view-authors .form-panel label,
+#dialog .booking-form label { color: var(--secondary-ink); }
+#view-authors :is(input:not([type=checkbox]), select, textarea),
+#dialog :is(input:not([type=checkbox]), select, textarea) {
+  border: 1px solid #aeb7ad;
+  border-radius: 5px;
+  background-color: #fffefb;
+  min-height: 44px;
+  caret-color: var(--secondary-blue);
+}
+#view-authors .checkbox-label input { accent-color: var(--secondary-blue); }
+#view-authors #author-status:empty { margin: 0; }
+
+#view-library .section-heading {
+  border-bottom: 1px solid var(--secondary-line);
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+}
+#view-library .section-heading .page-intro { margin-bottom: 0; }
+#view-library .category-tabs button {
+  border-radius: 99px;
+  min-height: 42px;
+  border: 1px solid var(--secondary-line);
+  background: #fffefb;
+  color: var(--secondary-ink);
+}
+#view-library .category-tabs button:hover { background: #ebeef9; }
+#view-library .category-tabs button[aria-pressed=true] {
+  background: var(--secondary-ink);
+  border-color: var(--secondary-ink);
+  color: #fff;
+}
+#view-library .empty-state {
+  background: #eeeee8;
+  border: 1px solid var(--secondary-line);
+  border-radius: 7px;
+  padding-block: clamp(42px, 6vw, 80px);
+}
+#view-library .empty-state > .icon {
+  color: var(--secondary-blue);
+  width: 39px;
+  height: 39px;
+}
+#view-library .empty-state h3 {
+  font-size: clamp(1.45rem, 2.2vw, 1.9rem);
+  letter-spacing: -.04em;
+  margin-block: 16px 6px;
+}
+#view-library .booking-item {
+  border-bottom-color: var(--secondary-line);
+  overflow-wrap: anywhere;
+}
+#view-library .booking-item h3 { margin-top: 7px; }
+#view-library .booking-item .text-link { align-self: center; }
+
+#dialog {
+  border: 1px solid #bdc4ba;
+  border-radius: 12px;
+  background: #fffefb;
+  box-shadow: 0 18px 70px #182d292e;
+  overscroll-behavior: contain;
+}
+#dialog::backdrop {
+  background: rgb(20 34 32 / 54%);
+  backdrop-filter: blur(5px);
+}
+#dialog .dialog-top {
+  background: #f7f5ef;
+  color: var(--secondary-muted);
+  border-color: var(--secondary-line);
+}
+#dialog .dialog-top .icon-button {
+  border-radius: 50%;
+  border: 1px solid var(--secondary-line);
+}
+#dialog .dialog-title {
+  color: var(--secondary-ink);
+  font-weight: 750;
+  letter-spacing: -.05em;
+  line-height: 1.16;
+  overflow-wrap: anywhere;
+}
+#dialog .payment-details,
+#dialog .about-equation {
+  color: var(--secondary-ink);
+  background: #eef0fa;
+  border-radius: 6px;
+}
+#dialog .payment-amount,
+#dialog .payment-demo,
+#dialog .cart-item { border-color: var(--secondary-line); }
+#dialog .payment-number input {
+  background: #fffefb;
+  color: var(--secondary-blue);
+  letter-spacing: .02em;
+}
+#dialog .cart-total { font-variant-numeric: tabular-nums; }
+#dialog .cart-total span:last-child { color: var(--secondary-blue); }
+#dialog .payment-status { color: #25429f; }
+#dialog .payment-status:empty { margin-block: 0; min-height: 0; }
+#dialog .success-icon { background: #e5eafa; color: var(--secondary-blue); }
+#dialog .booking-form p { color: var(--secondary-muted); }
+@media (max-width: 720px) {
+  #view-mentors .mentor-grid { grid-template-columns: 1fr; }
+  #view-mentors .mentor-avatar { margin-bottom: 15px; }
+  #view-authors .author-layout { grid-template-columns: minmax(0, 1fr); }
+  #view-authors .form-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #view-authors :is(input:not([type=checkbox]), select, textarea),
+  #dialog .booking-form :is(input, select, textarea) { font-size: 1rem; }
+  #view-library .section-heading { align-items: flex-start; }
+  #view-library .booking-item .text-link { align-self: flex-start; }
+  #dialog .dialog-top { padding-inline: 16px; }
+  #dialog .cart-item { grid-template-columns: minmax(0, 1fr) auto auto; }
+}
+@media (max-width: 390px) {
+  #view-authors .form-row { grid-template-columns: minmax(0, 1fr); }
+}

@@ -6,7 +6,7 @@ const root=path.resolve('.cloudflare-build');
 const manifest=JSON.parse(await fs.readFile(path.join(root,'manifest.json'),'utf8'));
 const session=JSON.parse(await fs.readFile(path.join(root,'upload-session.json'),'utf8'));
 const byHash=new Map(Object.entries(manifest).map(([file,meta])=>[meta.hash,file]));
-const types={'.html':'text/html;charset=utf-8','.js':'application/javascript;charset=utf-8','.css':'text/css;charset=utf-8','.svg':'image/svg+xml','.jpg':'image/jpeg','.ttf':'font/ttf','.pdf':'application/pdf','.txt':'text/plain;charset=utf-8'};
+const types={'.html':'text/html;charset=utf-8','.js':'application/javascript;charset=utf-8','.css':'text/css;charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.ttf':'font/ttf','.pdf':'application/pdf','.txt':'text/plain;charset=utf-8'};
 let completion=session.buckets.length?null:session.jwt;
 for(let i=0;i<session.buckets.length;i++){
  const form=new FormData();

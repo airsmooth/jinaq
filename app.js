@@ -33,14 +33,8 @@ const samples = {
  macro:{heading:'Из чего складывается ВВП',text:'В подходе по расходам ВВП складывается из потребления, инвестиций, государственных закупок и чистого экспорта. Компоненты относятся к конечным товарам и услугам за период.',formula:'Y = C + I + G + (X − M)',example:'В учебном примере C = 60, I = 20, G = 25, X = 15, M = 10. Тогда Y = 110 условных единиц.',practice:'Практика: почему импорт вычитается? Чтобы исключить товары и услуги, произведённые за рубежом, которые могли попасть в другие компоненты расходов.'},
  custom:{heading:'Твой материал появится здесь',text:'Это карточка, созданная через демонстрационную форму. Реальный конспект к ней не прикреплён.',formula:'Тема → объяснение → пример',example:'В полноценной версии автор загрузит файл и выберет страницы для бесплатного просмотра.',practice:'Для презентации можно показать весь путь: создание карточки, поиск, добавление в корзину и демопокупка.'}
 };
-const jobs = [
- {id:'finance',category:'Финансы',title:'Стажёр в аудите',company:'Аудиторская компания · пример',city:'Астана / Алматы',mode:'Офис',initials:'AU',skills:['Базовые знания бухгалтерского учёта','Excel: формулы и сводные таблицы','Английский для чтения рабочих материалов'],steps:['Подготовить резюме на одну страницу','Повторить основы финансовой отчётности','Потренировать ответы о командной работе'],mentor:'aidana'},
- {id:'data',category:'Аналитика',title:'Стажёр — аналитик данных',company:'Продуктовая команда · пример',city:'Алматы',mode:'Гибрид',initials:'DA',skills:['SQL: SELECT, JOIN и GROUP BY','Базовая статистика','Небольшой учебный проект с данными'],steps:['Добавить в резюме ссылку на учебный проект','Подготовить примеры SQL-запросов','Объяснить один аналитический вывод простыми словами'],mentor:'timur'},
- {id:'frontend',category:'IT',title:'Стажёр Frontend-разработчик',company:'IT-компания · пример',city:'Казахстан',mode:'Удалённо',initials:'FE',skills:['HTML, CSS и JavaScript','Работа с Git','Адаптивный учебный сайт в портфолио'],steps:['Опубликовать учебный проект','Описать собственный вклад и решения','Повторить основы JavaScript и работу с DOM'],mentor:'timur'},
- {id:'business',category:'Аналитика',title:'Стажёр — бизнес-аналитик',company:'Консалтинговая команда · пример',city:'Астана',mode:'Гибрид',initials:'BA',skills:['Структурирование задач','Excel и подготовка презентаций','Умение задавать уточняющие вопросы'],steps:['Подготовить резюме с учебными кейсами','Решить один пример бизнес-кейса','Потренировать краткую презентацию решения'],mentor:'madina'}
-];
 const mentors = [
- {id:'aidana',name:'Айдана С.',initials:'АС',university:'MNU',role:'Ментор по карьере в финансах',bio:'Пример профиля выпускницы с опытом стажировки в аудите.',services:['Разбор резюме','Подготовка к вопросам рекрутера','План первых откликов'],price:1500,time:'15 минут'},
+ {id:'aidana',name:'Айдана С.',initials:'АС',university:'MNU',role:'Ментор по карьере в финансах',bio:'Пример профиля выпускницы с опытом работы в аудите.',services:['Разбор резюме','Подготовка к вопросам рекрутера','План первых откликов'],price:1500,time:'15 минут'},
  {id:'timur',name:'Тимур Н.',initials:'ТН',university:'КБТУ',role:'Ментор по IT и аналитике',bio:'Пример профиля выпускника, который помогает с первым техническим портфолио.',services:['Обратная связь по проекту','Разбор резюме для IT','План развития навыков'],price:2000,time:'25 минут'},
  {id:'madina',name:'Мадина Е.',initials:'МЕ',university:'NU',role:'Ментор по бизнес-направлениям',bio:'Пример профиля выпускницы с опытом подготовки к отбору в консалтинг.',services:['Структура бизнес-кейса','Пробное собеседование','Ответы на карьерные вопросы'],price:2000,time:'25 минут'}
 ];
@@ -58,7 +52,6 @@ let state = readState();
 let filter = {query:'',university:'Все вузы',category:'Все предметы',year:'all',sort:'recommended'};
 let route = 'catalog';
 let libraryTab = 'purchased';
-let jobFilter = 'Все';
 let activeNote = null;
 let toastTimer;
 const allNotes = () => [...notes,...state.custom.map(n=>({...n,cover:n.title,subtitle:n.description,author:'Ты · демо',initials:'ТЫ',color:'sage',symbol:'',format:'Демо-карточка',sample:'custom',topics:[n.description],pages:0,aliases:''}))];
@@ -69,25 +62,92 @@ state.cart=state.cart.filter(id=>!state.purchased.includes(id));
 function toast(message){clearTimeout(toastTimer);$('#toast').textContent=message;$('#toast').hidden=false;toastTimer=setTimeout(()=>$('#toast').hidden=true,4200);}
 function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch{storageAvailable=false;toast('Браузер не сохранил данные. До закрытия страницы они доступны в этой вкладке.');}updateCounts();}
 function updateCounts(){for(const key of ['favorite','cart']){const count=state[key==='favorite'?'favorites':'cart'].length;const el=$(`#${key}-count`);el.textContent=count;el.hidden=!count;}const button=$('[data-action="cart"]');button.setAttribute('aria-label',`Корзина: ${state.cart.length} материалов`);}
-function coverHTML(note, interactive=true){const tag=interactive?'button':'div';return `<${tag} class="cover ${escapeHTML(note.color)}" ${interactive?`data-note="${escapeHTML(note.id)}" aria-label="Посмотреть ${escapeHTML(note.title)}"`:''}><span class="cover-top">shpargalkakz / NOTES</span><span class="cover-equation" aria-hidden="true">${escapeHTML(note.symbol)}</span><span class="cover-title">${escapeHTML(note.cover)}</span><span class="cover-subtitle">${escapeHTML(note.subtitle.slice(0,65))}</span><span class="cover-bottom"><span>${note.pages?note.pages+' стр. · PDF':'Демо-карточка'}</span>${icon('arrow')}</span></${tag}>`;}
-function cardHTML(note){const favorite=state.favorites.includes(note.id);return `<article class="product-card">${coverHTML(note)}<button class="favorite-button" data-favorite="${escapeHTML(note.id)}" aria-label="${favorite?'Убрать из избранного':'Добавить в избранное'}: ${escapeHTML(note.title)}" aria-pressed="${favorite}">${icon('heart')}</button><div class="product-meta"><span class="university-badge">${escapeHTML(note.university)}</span><span>${note.year} курс</span><span>· ${note.pages?note.pages+' стр.':'Пример'}</span></div><h3><button data-note="${escapeHTML(note.id)}">${escapeHTML(note.title)}</button></h3><div class="product-author"><span class="mini-avatar">${escapeHTML(note.initials)}</span>${escapeHTML(note.author)} <span>· ${note.file?'шпаргалка':'демо'}</span></div><div class="product-price-row"><strong>${money(note.price)}</strong><button class="text-link" data-note="${escapeHTML(note.id)}">${state.purchased.includes(note.id)?'Открыть':'Посмотреть'} ${icon('arrow')}</button></div></article>`;}
+function coverHTML(note, interactive = true) {
+  const tag = interactive ? 'button' : 'div';
+  const controls = interactive
+    ? `type="button" data-note="${escapeHTML(note.id)}" aria-label="Посмотреть ${escapeHTML(note.title)}"`
+    : 'aria-hidden="true"';
+  const paper = note.preview
+    ? `<img class="notebook-scan" src="${escapeHTML(note.preview)}" alt="" loading="lazy" decoding="async">`
+    : `<span class="notebook-lettering">${escapeHTML(note.cover)}</span>
+       <span class="notebook-symbol">${escapeHTML(note.symbol || '')}</span>`;
+  return `<${tag} class="notebook-cover ${escapeHTML(note.color)}" ${controls}>
+    <span class="notebook-surface" aria-hidden="true">
+      <span class="notebook-back"></span>
+      <span class="notebook-page">${paper}</span>
+      <span class="notebook-tab"></span>
+    </span>
+    <span class="notebook-format">${note.file ? 'PDF' : 'Демо'}</span>
+  </${tag}>`;
+}
+
+function cardHTML(note) {
+  const favorite = state.favorites.includes(note.id);
+  const displayTitle = note.title.replace(/^Шпаргалка:\s*/u, '');
+  const title = escapeHTML(note.title);
+  const id = escapeHTML(note.id);
+  return `<article class="product-card archive-card">
+    <div class="archive-cover-wrap">
+      ${coverHTML(note)}
+      <button class="favorite-button" type="button" data-favorite="${id}"
+        aria-label="${favorite ? 'Убрать из избранного' : 'Добавить в избранное'}: ${title}"
+        aria-pressed="${favorite}">${icon('heart')}</button>
+    </div>
+    <div class="archive-info">
+      <div class="archive-subject"><span>${escapeHTML(note.category)}</span>
+        ${note.pages ? `<span>${Number(note.pages)} стр.</span>` : ''}</div>
+      <h3><button type="button" data-note="${id}" aria-label="${title}">${escapeHTML(displayTitle)}</button></h3>
+      <p class="archive-context">${escapeHTML(note.university)} · ${Number(note.year)} курс</p>
+      <div class="archive-actions"><strong>${money(note.price)}</strong>
+        <button type="button" class="archive-open" data-note="${id}">
+          ${state.purchased.includes(note.id) ? 'Открыть' : 'Посмотреть'} ${icon('arrow')}
+        </button>
+      </div>
+    </div>
+  </article>`;
+}
 function filterNotes(){const query=normalize(filter.query);return allNotes().filter(n=>(!query||normalize([n.title,n.cover,n.university,n.aliases,n.category,n.format||'',...n.topics].join(' ')).includes(query))&&(filter.university==='Все вузы'||n.university===filter.university||n.university==='Все вузы')&&(filter.category==='Все предметы'||(filter.category==='Шпаргалки'?Boolean(n.file):filter.category===n.category))&&(filter.year==='all'||n.year===Number(filter.year))).sort((a,b)=>filter.sort==='low'?a.price-b.price:filter.sort==='high'?b.price-a.price:filter.sort==='title'?a.title.localeCompare(b.title,'ru'):0);}
 function renderCatalog(){const filtered=filterNotes();$('#product-grid').innerHTML=filtered.map(cardHTML).join('');$('#catalog-empty').hidden=filtered.length>0;$('#result-count').textContent=`Найдено: ${filtered.length}`;$('#university').value=filter.university;$('#course').value=filter.year;$('#sort').value=filter.sort;$$('[data-category]').forEach(el=>{const active=el.dataset.category===filter.category;el.classList.toggle('active',active);el.setAttribute('aria-pressed',active);});}
-function renderJobs(){const visible=jobs.filter(j=>jobFilter==='Все'||j.category===jobFilter);$('#internship-list').innerHTML=visible.map(job=>`<article class="job-row"><div class="job-logo" aria-hidden="true">${job.initials}</div><div><span class="demo-label">Пример стажировки</span><h2>${job.title}</h2><p>${job.company}</p><div class="job-tags"><span class="tag">${job.city}</span><span class="tag">${job.mode}</span><span class="tag">3–4 курс</span></div></div><button class="button outline" data-job="${job.id}">Что нужно для подачи ${icon('arrow')}</button></article>`).join('');$$('[data-job-filter]').forEach(el=>{const active=el.dataset.jobFilter===jobFilter;el.classList.toggle('active',active);el.setAttribute('aria-pressed',active);});}
 function renderMentors(){$('#mentor-grid').innerHTML=mentors.map(m=>`<article class="mentor-card"><div class="mentor-avatar" aria-hidden="true">${m.initials}</div><span class="demo-label">Демо-профиль · ${m.university}</span><h2>${m.name}</h2><strong style="font-size:12px">${m.role}</strong><p>${m.bio}</p><ul>${m.services.map(s=>`<li>${s}</li>`).join('')}</ul><div class="mentor-price"><strong>${money(m.price)}</strong><span>${m.time}</span></div><button class="button" data-mentor="${m.id}">Попробовать запись ${icon('arrow')}</button></article>`).join('');}
 function renderLibrary(){const root=$('#library-content');$$('[data-library-tab]').forEach(el=>{const active=el.dataset.libraryTab===libraryTab;el.classList.toggle('active',active);el.setAttribute('aria-pressed',active);});if(libraryTab==='bookings'){root.innerHTML=state.bookings.length?state.bookings.map(b=>{const m=mentors.find(m=>m.id===b.mentor);return `<article class="booking-item"><div><span class="demo-label">Демонстрационная запись</span><h3>${m.name} · ${m.role}</h3><p>${escapeHTML(b.slot)} · ${money(m.price)} · Без оплаты</p><p>Твой запрос: ${escapeHTML(b.goal)}</p></div><button class="text-link" data-cancel-booking="${escapeHTML(b.id)}">Отменить демозапись</button></article>`;}).join(''):emptyHTML('Пока нет записей','Выбери ментора и попробуй сценарий записи. Реальная встреча не назначается.','Выбрать ментора','#mentors');return;}
  const items=(libraryTab==='favorites'?state.favorites:state.purchased).map(getNote).filter(Boolean);root.innerHTML=items.length?`<div class="product-grid library-grid">${items.map(cardHTML).join('')}</div>`:emptyHTML(libraryTab==='favorites'?'Здесь будут твои находки':'Твой первый конспект ещё впереди',libraryTab==='favorites'?'Нажми на сердечко у материала, чтобы вернуться к нему позже.':'Выбери материал в каталоге и заверши демопокупку. Деньги не списываются.','Открыть каталог','#catalog');}
 function emptyHTML(title,description,label,href){return `<div class="empty-state">${icon('book')}<h3>${title}</h3><p>${description}</p><a class="button" href="${href}">${label} ${icon('arrow')}</a></div>`;}
-function navigate(next,scroll=true){const routes=['catalog','internships','mentors','authors','library'];route=routes.includes(next)?next:'catalog';$$('.view').forEach(view=>view.hidden=view.id!==`view-${route}`);$$('[data-route]').forEach(a=>{const active=a.dataset.route===route;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});if(route==='library')renderLibrary();if(route==='catalog')renderCatalog();if(route==='internships')renderJobs();if(route==='mentors')renderMentors();const names={catalog:'Конспекты',internships:'Стажировки',mentors:'Менторы',authors:'Стать автором',library:'Моя библиотека'};document.title=`${names[route]} — shpargalkakz`;if($('#dialog').open)$('#dialog').close();if(scroll)window.scrollTo({top:0,behavior:'instant'});}
+function navigate(next,scroll=true){const routes=['catalog','mentors','authors','library'];route=routes.includes(next)?next:'catalog';$$('.view').forEach(view=>view.hidden=view.id!==`view-${route}`);$$('[data-route]').forEach(a=>{const active=a.dataset.route===route;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});if(route==='library')renderLibrary();if(route==='catalog')renderCatalog();if(route==='mentors')renderMentors();const names={catalog:'Конспекты',mentors:'Менторы',authors:'Стать автором',library:'Моя библиотека'};document.title=`${names[route]} — shpargalkakz`;if($('#dialog').open)$('#dialog').close();if(scroll)window.scrollTo({top:0,behavior:'instant'});}
 function openModal(content,label='shpargalkakz / ДЕМОВЕРСИЯ'){$('#dialog-label').textContent=label;$('#dialog-content').innerHTML=content;if(!$('#dialog').open)$('#dialog').showModal();$('#dialog').scrollTop=0;const heading=$('#dialog-title');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}
 function noteDetail(id){const note=getNote(id);if(!note)return;activeNote=id;if(note.file){pdfDetail(note);return;}const purchased=state.purchased.includes(id),inCart=state.cart.includes(id),sample=samples[note.sample];openModal(`<div class="detail-layout">${coverHTML(note,false)}<div class="detail-info"><span class="demo-label">Демонстрационный материал</span><h2 class="dialog-title" id="dialog-title">${escapeHTML(note.title)}</h2><p>${escapeHTML(note.university)} · ${note.year} курс · ${note.pages?note.pages+' страниц в примере каталога':'Без загруженного файла'}</p><p>Автор: ${escapeHTML(note.author)} · Демо-профиль</p><div class="price">${money(note.price)}</div><div class="detail-actions">${purchased?`<button class="button" data-download="${escapeHTML(id)}">Скачать учебный фрагмент ${icon('download')}</button>`:`<button class="button" ${inCart?'data-action="cart"':`data-add="${escapeHTML(id)}"`}>${inCart?'Перейти в корзину':'Добавить в корзину'} ${icon('bag')}</button>`}</div></div></div><h3>Что внутри пакета</h3><ul class="detail-topics">${note.topics.map(t=>`<li>${escapeHTML(t)}</li>`).join('')}</ul><div class="note-preview"><span class="demo-label">Бесплатный учебный фрагмент</span><h3>${sample.heading}</h3><p>${sample.text}</p><div class="formula">${sample.formula}</div><p>${sample.example}</p><p><strong>${sample.practice}</strong></p></div><p class="fine-print">Это пример карточки товара. Полный пакет не загружен; в демоверсии доступен только этот учебный фрагмент. ${purchased?'Демопокупка выполнена, деньги не списывались.':'Цена используется для демонстрации покупки.'}</p>`);}
 
-function pdfDetail(note){
- const purchased=state.purchased.includes(note.id),inCart=state.cart.includes(note.id);
- const action=purchased
-  ? '<a class="button" href="'+escapeHTML(note.file)+'" download>Скачать PDF '+icon('download')+'</a><a class="button outline" href="'+escapeHTML(note.file)+'" target="_blank" rel="noopener">Открыть PDF '+icon('eye')+'</a>'
-  : '<button class="button" '+(inCart?'data-action="cart"':'data-add="'+escapeHTML(note.id)+'"')+'>'+(inCart?'Перейти в корзину':'Добавить в корзину')+' '+icon('bag')+'</button>';
- openModal('<div class="detail-layout">'+coverHTML(note,false)+'<div class="detail-info"><span class="demo-label">Шпаргалка · загруженный PDF</span><h2 class="dialog-title" id="dialog-title">'+escapeHTML(note.title)+'</h2><p>'+note.pages+' стр. · '+escapeHTML(note.fileSize)+' · рукописный конспект</p><p class="pdf-filename">'+escapeHTML(note.originalName)+'</p><div class="price">'+money(note.price)+'</div><p>Цена в демонстрационном каталоге</p><div class="detail-actions">'+action+'</div></div></div><h3>Темы в начале конспекта</h3><ul class="detail-topics">'+note.topics.map(t=>'<li>'+escapeHTML(t)+'</li>').join('')+'</ul><figure class="pdf-preview"><figcaption>Первая страница · '+note.pages+' стр. в PDF</figcaption><img src="'+escapeHTML(note.preview)+'" alt="Первая страница: '+escapeHTML(note.title)+'" decoding="async"></figure><p class="fine-print">'+(purchased?'PDF доступен в демобиблиотеке. Демопокупка не подтверждает денежный перевод.':'Оригинальный PDF прикреплён. В презентационном режиме скачивание открывается после демопокупки без перевода денег.')+'</p>');
+function pdfDetail(note) {
+  const purchased = state.purchased.includes(note.id);
+  const inCart = state.cart.includes(note.id);
+  const file = escapeHTML(note.file);
+  const action = purchased
+    ? `<a class="button" href="${file}" download>Скачать PDF ${icon('download')}</a>
+       <a class="button outline" href="${file}" target="_blank" rel="noopener">Открыть PDF ${icon('eye')}</a>`
+    : `<button type="button" class="button" ${inCart ? 'data-action="cart"' : `data-add="${escapeHTML(note.id)}"`}>
+         ${inCart ? 'Перейти в корзину' : 'Добавить в корзину'} ${icon('bag')}
+       </button>`;
+  const displayTitle = note.title.replace(/^Шпаргалка:\s*/u, '');
+  openModal(`<div class="archive-detail">
+    <div class="archive-detail-head">
+      <p class="archive-subject"><span>${escapeHTML(note.category)}</span><span>PDF</span></p>
+      <h2 class="dialog-title" id="dialog-title">${escapeHTML(displayTitle)}</h2>
+      <p class="archive-detail-subtitle">${escapeHTML(note.subtitle)}</p>
+      <p class="archive-detail-spec">${Number(note.pages)} стр. · ${escapeHTML(note.fileSize)} · ${escapeHTML(note.university)}</p>
+    </div>
+    <div class="archive-detail-order">
+      <div><span>Цена в демоверсии</span><strong>${money(note.price)}</strong></div>
+      <div class="detail-actions">${action}</div>
+    </div>
+    <p class="archive-detail-hint">${purchased ? 'Материал доступен в твоей демобиблиотеке.' : 'Для презентации PDF можно открыть после демопокупки без перевода денег.'}</p>
+    <section class="archive-topics"><h3>Темы конспекта</h3>
+      <ul>${note.topics.map(topic => `<li>${escapeHTML(topic)}</li>`).join('')}</ul>
+    </section>
+    <figure class="archive-detail-preview">
+      <figcaption><strong>Первая страница</strong><span>1 / ${Number(note.pages)}</span></figcaption>
+      <img src="${escapeHTML(note.preview)}" alt="Первая страница конспекта «${escapeHTML(displayTitle)}»" decoding="async">
+    </figure>
+    <p class="pdf-filename">${escapeHTML(note.originalName)}</p>
+  </div>`, 'Шпаргалка · PDF');
 }
 function showPayment(){
  const items=state.cart.map(getNote).filter(Boolean);if(!items.length){showCart();return;}
@@ -104,13 +164,29 @@ function showCart(){const items=state.cart.map(getNote).filter(Boolean);if(!item
  openModal(`<h2 class="dialog-title" id="dialog-title">Твои будущие конспекты</h2><p class="dialog-description">Демонстрационная корзина · ${items.length} материал(ов)</p>${items.map(n=>`<div class="cart-item"><div><h3>${escapeHTML(n.title)}</h3><p>${escapeHTML(n.university)} · ${n.year} курс</p></div><strong>${money(n.price)}</strong><button class="icon-button" data-remove="${escapeHTML(n.id)}" aria-label="Удалить ${escapeHTML(n.title)}">${icon('close')}</button></div>`).join('')}<div class="cart-total"><span>Итого</span><span>${money(items.reduce((sum,n)=>sum+n.price,0))}</span></div><p class="cart-summary">Оплата переводом по реквизитам. На следующем шаге можно посмотреть номер и получателя или завершить демонстрационную покупку без перевода.</p><button class="button full" data-action="payment">Перейти к оплате ${icon('arrow')}</button>`);}
 function checkout(){if(!state.cart.length){showCart();return;}state.purchased=[...new Set([...state.purchased,...state.cart])];state.cart=[];save();renderCatalog();openModal(`<div class="success-panel"><div class="success-icon">${icon('check')}</div><h2 class="dialog-title" id="dialog-title">Теперь всё в твоей библиотеке.</h2><p>Демопокупка завершена. Деньги не списывались. Открой материал, чтобы скачать прикреплённый PDF или учебный фрагмент. Демопокупка не подтверждает банковский перевод.</p><button class="button" data-action="library">Перейти в библиотеку ${icon('arrow')}</button></div>`);}
 function downloadNote(id){const n=getNote(id);if(!n||!state.purchased.includes(id))return;const s=samples[n.sample];const text=`shpargalkakz — УЧЕБНЫЙ ДЕМОФРАГМЕНТ\n${n.title}\n\nПолный пакет не загружен. Этот файл — фрагмент для демонстрации сайта, а не купленный курс.\n\n${s.heading}\n\n${s.text}\n\n${s.formula}\n\n${s.example}\n\n${s.practice}\n`;const url=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=`shpargalkakz-${id}-sample.txt`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Учебный фрагмент подготовлен к скачиванию');}
-function showJob(id){const job=jobs.find(j=>j.id===id);if(!job)return;openModal(`<span class="demo-label">Учебный пример · вакансия не открыта</span><h2 class="dialog-title" id="dialog-title">${job.title}</h2><p class="dialog-description">${job.company} · ${job.city} · ${job.mode}</p><h3>Пример требований</h3><ul class="modal-list">${job.skills.map(s=>`<li>${s}</li>`).join('')}</ul><h3>Как подготовиться</h3><ol class="modal-list">${job.steps.map(s=>`<li>${s}</li>`).join('')}</ol><p class="fine-print">Реальные компании, ссылки для подачи и сроки появятся после подключения актуального каталога. Эти требования иллюстрируют сценарий.</p><button class="button" data-mentor="${job.mentor}">Обсудить подготовку с ментором ${icon('arrow')}</button>`);}
 function showMentor(id){const m=mentors.find(m=>m.id===id);if(!m)return;openModal(`<span class="demo-label">Демо-профиль · ${m.university}</span><h2 class="dialog-title" id="dialog-title">Запись к ментору: ${m.name}</h2><p class="dialog-description">${m.role} · ${m.time} · ${money(m.price)}</p><form class="booking-form" id="booking-form" data-mentor-id="${m.id}"><label>С чем тебе нужна помощь?<select name="service">${m.services.map(s=>`<option>${s}</option>`).join('')}</select></label><label>Учебный слот<select name="slot"><option>Будний день, 18:00 — пример слота</option><option>Будний день, 19:00 — пример слота</option><option>Выходной, 12:00 — пример слота</option></select></label><label>Твой вопрос<textarea name="goal" rows="3" maxlength="500" placeholder="Например: как описать учебный проект в резюме?" required></textarea></label><p>Это демонстрация: встреча не назначается, сообщение ментору не отправляется и деньги не списываются. Запись сохранится только в этом браузере.</p><button class="button full" type="submit">Создать демозапись ${icon('arrow')}</button></form>`);}
-function showAbout(){openModal(`<h2 class="dialog-title" id="dialog-title">Учиться проще, вместе.</h2><p class="dialog-description">shpargalkakz — концепция платформы для студентов вузов Казахстана. Здесь можно найти конспекты по предмету и университету, а на старших курсах — изучить стажировки и обратиться к ментору.</p><h3>Попробуй основные сценарии</h3><ol class="modal-list"><li>Найди конспект или шпаргалку и посмотри первую страницу.</li><li>Добавь в корзину, открой реквизиты и попробуй демопокупку без перевода.</li><li>Открой «Мою библиотеку» и скачай прикреплённый PDF или учебный фрагмент.</li><li>Изучи пример стажировки и попробуй запись к ментору.</li><li>Создай свою карточку в разделе «Стать автором».</li></ol><div class="about-equation">1 000 ₸ = 800 ₸ автору + 200 ₸ платформе</div><p class="fine-print">Разделение выручки иллюстрирует предложенную бизнес-модель. Это интерактивная демонстрация, а не действующая торговая площадка. К карточкам «Шпаргалка» прикреплены PDF. Остальной каталог, менторы и стажировки — примеры. Реквизиты указаны для перевода вне сайта; автоматическая проверка платежей не подключена. Демопокупка не подтверждает оплату. Данные хранятся локально в браузере.</p>`);}
+function showAbout(){openModal(`<h2 class="dialog-title" id="dialog-title">Учиться проще, вместе.</h2><p class="dialog-description">shpargalkakz — концепция платформы для студентов вузов Казахстана. Здесь можно найти конспекты по предмету и университету или обратиться к ментору за разбором резюме.</p><h3>Попробуй основные сценарии</h3><ol class="modal-list"><li>Найди конспект или шпаргалку и посмотри первую страницу.</li><li>Добавь в корзину, открой реквизиты и попробуй демопокупку без перевода.</li><li>Открой «Мою библиотеку» и скачай прикреплённый PDF или учебный фрагмент.</li><li>Выбери ментора и попробуй записаться на консультацию.</li><li>Создай свою карточку в разделе «Стать автором».</li></ol><div class="about-equation">1 000 ₸ = 800 ₸ автору + 200 ₸ платформе</div><p class="fine-print">Разделение выручки иллюстрирует предложенную бизнес-модель. Это интерактивная демонстрация, а не действующая торговая площадка. К карточкам «Шпаргалка» прикреплены PDF. Остальные материалы и профили менторов — примеры. Реквизиты указаны для перевода вне сайта; автоматическая проверка платежей не подключена. Демопокупка не подтверждает оплату. Данные хранятся локально в браузере.</p>`);}
 function resetFilters(){filter={query:'',university:'Все вузы',category:'Все предметы',year:'all',sort:'recommended'};$('#search').value='';renderCatalog();}
 function toCatalog(){if(location.hash!=='#catalog')location.hash='catalog';else navigate('catalog');}
 document.addEventListener('click',event=>{
  const button=event.target.closest('button, a');if(!button)return;
+ if (button.matches('.skip')) {
+   event.preventDefault();
+   document.querySelector('main').focus();
+   return;
+ }
+ if (button.matches('.main-nav [data-route="catalog"]')) {
+   event.preventDefault();
+   if (location.hash !== '#catalog') history.pushState(null, '', '#catalog');
+   navigate('catalog', false);
+   document.querySelector('#catalog-section').scrollIntoView({block:'start'});
+   return;
+ }
+ if (button.matches('.brand') && route === 'catalog') {
+   event.preventDefault();
+   window.scrollTo({top:0});
+   return;
+ }
  if(button.dataset.note){noteDetail(button.dataset.note);return;}
  if(button.dataset.favorite){const id=button.dataset.favorite;state.favorites=state.favorites.includes(id)?state.favorites.filter(x=>x!==id):[...state.favorites,id];save();renderCatalog();if(route==='library')renderLibrary();const visibleView=$(`#view-${route}`);const focusTarget=$$('[data-favorite]',visibleView).find(el=>el.dataset.favorite===id)||$('[data-favorite]',visibleView)||$('[data-library-tab="favorites"]',visibleView);focusTarget?.focus({preventScroll:true});toast(state.favorites.includes(id)?'Материал в избранном':'Материал удалён из избранного');return;}
  if(button.dataset.add){const id=button.dataset.add;if(!state.cart.includes(id)&&!state.purchased.includes(id))state.cart.push(id);save();noteDetail(id);toast('Добавлено в корзину');return;}
@@ -119,8 +195,6 @@ document.addEventListener('click',event=>{
  if(button.dataset.category){filter.category=button.dataset.category;renderCatalog();return;}
  if(button.dataset.university){filter.university=button.dataset.university;renderCatalog();$('#catalog-section').scrollIntoView({behavior:'smooth'});return;}
  if(button.dataset.search){filter.query=button.dataset.search;$('#search').value=filter.query;renderCatalog();$('#catalog-section').scrollIntoView({behavior:'smooth'});return;}
- if(button.dataset.jobFilter){jobFilter=button.dataset.jobFilter;renderJobs();return;}
- if(button.dataset.job){showJob(button.dataset.job);return;}
  if(button.dataset.mentor){showMentor(button.dataset.mentor);return;}
  if(button.dataset.libraryTab){libraryTab=button.dataset.libraryTab;renderLibrary();return;}
  if(button.dataset.cancelBooking){state.bookings=state.bookings.filter(b=>b.id!==button.dataset.cancelBooking);save();renderLibrary();toast('Демозапись отменена');return;}
@@ -148,4 +222,4 @@ document.addEventListener('submit',event=>{if(event.target.id!=='booking-form')r
 document.addEventListener('click',event=>{if(event.target.closest('[data-action="view-bookings"]')){libraryTab='bookings';$('#dialog').close();if(location.hash!=='#library')location.hash='library';else navigate('library');}});
 $('#dialog').addEventListener('click',event=>{if(event.target===$('#dialog')){const rect=$('#dialog').getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)$('#dialog').close();}});
 window.addEventListener('hashchange',()=>navigate(location.hash.slice(1)));
-renderCatalog();renderJobs();renderMentors();updateCounts();navigate(location.hash.slice(1)||'catalog',false);
+renderCatalog();renderMentors();updateCounts();navigate(location.hash.slice(1)||'catalog',false);
